@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WhatsApp Acquisition & Conversion Panel</title>
+  <title>WhatsApp Acquisition & Conversion Workspace</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #111827;
-      --card: #1e293b;
-      --border: #334155;
+      --bg: #080d1a;
+      --surface: #0f172a;
+      --card: #162033;
+      --card-elevated: #1e293b;
+      --border: #2b3a52;
       --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #10b981;
@@ -18,203 +19,262 @@
       --warn: #f59e0b;
       --danger: #ef4444;
     }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0; padding: 16px; background: var(--bg); color: var(--text);
-      display: flex; justify-content: center; min-height: 100vh;
+    * { box-sizing: border-box; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; min-height: 100vh;
+      background: var(--bg); color: var(--text);
     }
-    .container { width: 100%; max-width: 820px; }
-    .login-wrap { max-width: 430px; margin: 40px auto; }
+    .page-shell {
+      width: 100%; min-height: 100vh; padding: 18px 28px 32px;
+    }
+    .login-wrapper {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-card {
+      width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 22px; margin-bottom: 16px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      border-radius: 14px; padding: 22px 24px; margin-bottom: 18px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.28);
     }
-    h2 { margin: 0 0 6px; font-size: 1.2rem; }
-    p.sub { margin: 0 0 16px; color: var(--muted); font-size: 0.86rem; }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
+    h2 { margin: 0 0 6px; font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; }
+    p.sub { margin: 0 0 16px; color: var(--muted); font-size: 0.86rem; line-height: 1.45; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.03em; }
     label span.req { color: var(--danger); }
     input, select, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 8px;
-      border: 1px solid var(--border); background: #0f172a; color: var(--text);
-      font-size: 0.93rem; margin-bottom: 13px; outline: none; transition: 0.15s;
+      width: 100%; padding: 11px 13px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 0.94rem; margin-bottom: 14px; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    input[readonly] { background: #090d16; color: #38bdf8; font-weight: 700; cursor: not-allowed; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+    }
+    input[readonly] {
+      background: #070b14; color: var(--accent); font-weight: 700;
+      letter-spacing: 0.03em; cursor: not-allowed; border-color: #1e293b;
+    }
     button {
-      padding: 11px 16px; border: none; border-radius: 8px;
+      padding: 11px 18px; border: none; border-radius: 9px;
       background: var(--primary); color: #fff; font-weight: 600;
       font-size: 0.92rem; cursor: pointer; transition: 0.15s;
     }
     button:hover { background: var(--primary-hover); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-full { width: 100%; }
-    .btn-sec { background: #334155; }
-    .btn-sec:hover { background: #475569; }
-    .btn-wa { background: #16a34a; font-size: 0.82rem; padding: 7px 12px; text-decoration: none; color: #fff; border-radius: 7px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+    .btn-sec { background: #263349; color: #e2e8f0; border: 1px solid var(--border); }
+    .btn-sec:hover { background: #334155; }
+    .btn-wa {
+      background: #16a34a; font-size: 0.82rem; padding: 8px 14px; text-decoration: none;
+      color: #fff; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+    }
     .btn-wa:hover { background: #15803d; }
 
-    /* Top Bar */
+    /* Top Navigation Header */
     .topbar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
       background: var(--card); border: 1px solid var(--border);
-      padding: 12px 16px; border-radius: 12px; margin-bottom: 14px;
+      padding: 14px 22px; border-radius: 14px; margin-bottom: 18px;
     }
-    .agent-info { font-size: 0.88rem; }
-    .agent-info strong { color: var(--primary); font-size: 0.95rem; }
+    .brand-title { font-size: 1.05rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 10px; }
+    .agent-info { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.88rem; }
+    .agent-info strong { color: var(--primary); font-size: 0.94rem; }
     .tag-page {
-      display: inline-block; background: rgba(56,189,248,0.15); color: var(--accent);
-      padding: 2px 8px; border-radius: 6px; font-size: 0.76rem; font-weight: 600; margin-left: 6px;
+      display: inline-block; background: rgba(56,189,248,0.14); color: var(--accent);
+      border: 1px solid rgba(56,189,248,0.3); padding: 3px 10px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 600;
     }
+
+    /* Full-Width KPI Strip */
     .kpi-strip {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px;
     }
     .kpi-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; text-align: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 18px; display: flex; justify-content: space-between; align-items: center;
     }
-    .kpi-box .num { font-size: 1.25rem; font-weight: 700; color: var(--text); }
-    .kpi-box .lbl { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .kpi-box .lbl { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+    .kpi-box .num { font-size: 1.5rem; font-weight: 700; color: var(--text); }
 
     /* Nav Tabs */
-    .nav-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .nav-tabs { display: flex; gap: 10px; margin-bottom: 18px; }
     .nav-tab {
       flex: 1; background: var(--card); border: 1px solid var(--border); color: var(--muted);
-      padding: 10px; border-radius: 10px; font-weight: 600; text-align: center;
+      padding: 12px; border-radius: 11px; font-weight: 600; text-align: center; font-size: 0.92rem;
     }
-    .nav-tab.active { background: #0f172a; border-color: var(--primary); color: var(--primary); }
+    .nav-tab.active {
+      background: linear-gradient(180deg, #132338 0%, #0f172a 100%);
+      border-color: var(--primary); color: var(--primary);
+    }
 
-    /* Grid & Search */
+    /* Full-Page Workspace Split */
+    .workspace-grid {
+      display: grid; grid-template-columns: 1fr 1.35fr; gap: 18px; align-items: start;
+    }
     .search-row { display: flex; gap: 8px; }
-    .search-row input { margin-bottom: 0; font-size: 1rem; letter-spacing: 0.3px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
-    @media (max-width: 620px) {
+    .search-row input { margin-bottom: 0; font-size: 1rem; letter-spacing: 0.02em; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 14px; }
+
+    @media (max-width: 980px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+      .page-shell { padding: 14px 16px 24px; }
+    }
+    @media (max-width: 640px) {
       .kpi-strip { grid-template-columns: repeat(2, 1fr); }
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
       .search-row { flex-direction: column; }
     }
 
     .pill {
-      display: inline-block; padding: 4px 10px; border-radius: 999px;
-      font-size: 0.76rem; font-weight: 600;
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 600; letter-spacing: 0.02em;
     }
-    .pill-new { background: rgba(56,189,248,0.16); color: var(--accent); }
-    .pill-exist { background: rgba(245,158,11,0.16); color: var(--warn); }
-    .pill-ordered { background: rgba(16,185,129,0.2); color: var(--primary); }
-    .pill-no { background: rgba(239,68,68,0.16); color: #f87171; }
+    .pill-new { background: rgba(56,189,248,0.16); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
+    .pill-exist { background: rgba(245,158,11,0.16); color: var(--warn); border: 1px solid rgba(245,158,11,0.3); }
+    .pill-ordered { background: rgba(16,185,129,0.2); color: var(--primary); border: 1px solid rgba(16,185,129,0.35); }
+    .pill-no { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -6px 0 13px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -6px 0 14px; }
     .chip {
-      background: #0f172a; border: 1px solid var(--border); color: var(--muted);
-      padding: 4px 9px; border-radius: 6px; font-size: 0.75rem; cursor: pointer;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      padding: 5px 10px; border-radius: 7px; font-size: 0.76rem; cursor: pointer; transition: 0.12s;
     }
     .chip:hover { border-color: var(--accent); color: var(--text); }
 
+    .meta-panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; font-size: 0.82rem; color: var(--muted); line-height: 1.55; margin-bottom: 14px;
+    }
     .history-box {
-      background: #090d16; border: 1px solid var(--border); border-radius: 8px;
-      padding: 12px; font-size: 0.82rem; color: #cbd5e1; line-height: 1.5;
-      white-space: pre-line; max-height: 185px; overflow-y: auto; margin-bottom: 14px;
+      background: #070b14; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; font-size: 0.83rem; color: #cbd5e1; line-height: 1.6;
+      white-space: pre-line; max-height: 280px; overflow-y: auto;
     }
     .msg {
-      padding: 10px 12px; border-radius: 8px; font-size: 0.86rem; margin-top: 12px; display: none;
+      padding: 11px 14px; border-radius: 9px; font-size: 0.86rem; margin-top: 12px; display: none; font-weight: 500;
     }
-    .msg.ok { display: block; background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid #059669; }
-    .msg.err { display: block; background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid #dc2626; }
+    .msg.ok { display: block; background: rgba(16,185,129,0.14); color: #34d399; border: 1px solid #059669; }
+    .msg.err { display: block; background: rgba(239,68,68,0.14); color: #f87171; border: 1px solid #dc2626; }
 
-    /* Table */
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
-    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; background: #0f172a; }
+    /* Full-Page Table */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; background: var(--surface); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
     tr.lead-row { cursor: pointer; transition: 0.12s; }
     tr.lead-row:hover { background: rgba(56,189,248,0.08); }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="container">
 
-    <!-- LOGIN VIEW -->
-    <div id="loginView" class="card login-wrap">
-      <h2>WhatsApp Acquisition Panel</h2>
-      <p class="sub">Tomar Official Email ebong Password diye login koro.</p>
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <h2>WhatsApp Acquisition Portal</h2>
+      <p class="sub">Sign in with your authorized email address and password to access the workspace.</p>
 
       <label>Email Address <span class="req">*</span></label>
-      <input type="email" id="loginEmail" placeholder="example@gmail.com" autocomplete="email" />
+      <input type="email" id="loginEmail" placeholder="name@company.com" autocomplete="email" />
 
       <label>Password <span class="req">*</span></label>
-      <input type="password" id="loginPass" placeholder="Password" onkeydown="if(event.key==='Enter') doLogin()" />
+      <input type="password" id="loginPass" placeholder="Enter your password" onkeydown="if(event.key==='Enter') doLogin()" />
 
-      <button id="loginBtn" class="btn-full" onclick="doLogin()">Login</button>
+      <button id="loginBtn" class="btn-full" onclick="doLogin()">Sign In</button>
       <div id="loginMsg" class="msg"></div>
     </div>
+  </div>
 
-    <!-- MAIN APP VIEW -->
-    <div id="appView" class="hidden">
+  <!-- MAIN FULL-PAGE WORKSPACE -->
+  <div id="appView" class="page-shell hidden">
 
-      <!-- TOP BAR -->
-      <div class="topbar">
-        <div class="agent-info">
-          <strong id="agentDisplay"></strong>
-          <span id="pageBadge" class="tag-page hidden"></span>
-        </div>
-        <button class="btn-sec" style="padding:6px 12px; font-size:0.8rem;" onclick="doLogout()">Logout</button>
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="brand-title">
+        <span>WhatsApp Acquisition & Conversion CRM</span>
       </div>
-
-      <!-- LIVE COUNTERS -->
-      <div class="kpi-strip">
-        <div class="kpi-box"><div class="num" id="statTodayKnocks">-</div><div class="lbl">Today Knocks</div></div>
-        <div class="kpi-box"><div class="num" id="statTodayOrders" style="color:var(--primary)">-</div><div class="lbl">Today Ordered</div></div>
-        <div class="kpi-box"><div class="num" id="statPending" style="color:var(--warn)">-</div><div class="lbl">Pending Follow-up</div></div>
-        <div class="kpi-box"><div class="num" id="statTotal">-</div><div class="lbl">Total Leads</div></div>
+      <div class="agent-info">
+        <strong id="agentDisplay"></strong>
+        <span id="pageBadge" class="tag-page hidden"></span>
+        <button class="btn-sec" style="padding:7px 14px; font-size:0.82rem;" onclick="doLogout()">Sign Out</button>
       </div>
+    </div>
 
-      <!-- NAVIGATION TABS -->
-      <div class="nav-tabs">
-        <button id="tabUpdate" class="nav-tab active" onclick="switchTab('update')">Check & Update Lead</button>
-        <button id="tabAll" class="nav-tab" onclick="switchTab('all')">All Leads & Follow-Ups</button>
-      </div>
+    <!-- LIVE METRICS STRIP -->
+    <div class="kpi-strip">
+      <div class="kpi-box"><span class="lbl">Today's Knocks</span><span class="num" id="statTodayKnocks">-</span></div>
+      <div class="kpi-box"><span class="lbl">Today's Orders</span><span class="num" id="statTodayOrders" style="color:var(--primary)">-</span></div>
+      <div class="kpi-box"><span class="lbl">Pending Follow-Ups</span><span class="num" id="statPending" style="color:var(--warn)">-</span></div>
+      <div class="kpi-box"><span class="lbl">Total Database Leads</span><span class="num" id="statTotal">-</span></div>
+    </div>
 
-      <!-- VIEW 1: CHECK & UPDATE -->
-      <div id="viewUpdate">
+    <!-- NAVIGATION TABS -->
+    <div class="nav-tabs">
+      <button id="tabUpdate" class="nav-tab active" onclick="switchTab('update')">Lead Lookup & Lifecycle Update</button>
+      <button id="tabAll" class="nav-tab" onclick="switchTab('all')">Shared Leads Directory & Follow-Ups</button>
+    </div>
+
+    <!-- VIEW 1: FULL-WIDTH SPLIT WORKSPACE -->
+    <div id="viewUpdate" class="workspace-grid">
+
+      <!-- LEFT COLUMN: SEARCH + AUDIT TIMELINE -->
+      <div>
         <div class="card">
-          <h2>1. WhatsApp Number Search</h2>
-          <p class="sub">WhatsApp theke number copy kore paste koro (e.g. <code>+880 1310-631866</code> ba <code>01310631866</code>).</p>
+          <h2>1. WhatsApp Number Lookup</h2>
+          <p class="sub">Paste or enter any local or international WhatsApp number (e.g., <code>+880 1310-631866</code>, <code>+91 98765 43210</code>, <code>+971 50 123 4567</code>).</p>
 
           <div class="search-row">
-            <input type="text" id="phoneInput" placeholder="+880 1310-631866 or 01XXXXXXXXX"
+            <input type="text" id="phoneInput" placeholder="+880 1310-631866 / +91 98765 43210"
               oninput="previewNormalized()" onkeydown="if(event.key==='Enter') lookupPhone()" />
             <button type="button" class="btn-sec" onclick="pasteAndSearch()">Paste & Check</button>
             <button type="button" id="checkBtn" onclick="lookupPhone()">Search</button>
           </div>
-          <div id="normPreview" style="font-size:0.78rem; color:var(--accent); margin-top:6px;"></div>
+          <div id="normPreview" style="font-size:0.8rem; color:var(--accent); margin-top:8px; font-weight:500;"></div>
           <div id="lookupMsg" class="msg"></div>
         </div>
 
-        <!-- CUSTOMER UPDATE FORM -->
-        <div id="formCard" class="card hidden">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-            <div>
-              <span id="leadBadge" class="pill"></span>
-            </div>
+        <!-- TIMELINE & METADATA CARD -->
+        <div id="timelineCard" class="card hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <span id="leadBadge" class="pill"></span>
             <div style="display:flex; gap:8px;">
               <a id="waDirectLink" href="#" target="_blank" class="btn-wa">Open WhatsApp</a>
-              <button type="button" class="btn-sec" style="padding:6px 10px; font-size:0.78rem;" onclick="resetSearch()">New Number</button>
+              <button type="button" class="btn-sec" style="padding:7px 12px; font-size:0.8rem;" onclick="resetSearch()">Clear / New</button>
             </div>
           </div>
 
-          <div id="metaInfo" style="font-size:0.8rem; color:var(--muted); margin-bottom:14px; line-height:1.45;"></div>
+          <div id="metaInfo" class="meta-panel"></div>
+
+          <div id="historySection" class="hidden">
+            <label>Interaction Audit History</label>
+            <div id="historyBox" class="history-box"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: CUSTOMER PROFILE & LIFESPAN UPDATE -->
+      <div>
+        <div id="formPlaceholder" class="card" style="text-align:center; padding:48px 24px; color:var(--muted);">
+          <h2 style="color:var(--text); margin-bottom:8px;">Ready for Customer Lookup</h2>
+          <p class="sub" style="margin:0;">Search any WhatsApp number on the left to log a new acquisition knock or update an existing prospect's status.</p>
+        </div>
+
+        <div id="formCard" class="card hidden">
+          <h2>2. Prospect Profile & Status Update</h2>
+          <p class="sub">Verify customer details and select the current lifecycle stage.</p>
 
           <div class="grid-2">
             <div>
-              <label>Customer Number (Locked — Non-Editable)</label>
+              <label>WhatsApp Number (Locked)</label>
               <input type="text" id="verifiedPhone" readonly />
             </div>
             <div>
               <label>Page Source</label>
               <select id="pageSource">
-                <option value="">-- Select Page --</option>
+                <option value="">-- Select Source Page --</option>
                 <option value="Bismillah Page">Bismillah Page</option>
                 <option value="Meena Diaper Page">Meena Diaper Page</option>
                 <option value="Nagar Bazar Page">Nagar Bazar Page</option>
@@ -226,11 +286,11 @@
           <div class="grid-2">
             <div>
               <label>Customer Name (Optional)</label>
-              <input type="text" id="custName" placeholder="Customer-er nam" />
+              <input type="text" id="custName" placeholder="Full name" />
             </div>
             <div>
               <label>Age (Optional)</label>
-              <input type="text" id="custAge" placeholder="e.g. 28 yrs / Baby 8m" />
+              <input type="text" id="custAge" placeholder="e.g., 28 yrs / Baby 8m" />
             </div>
           </div>
 
@@ -238,15 +298,15 @@
             <div>
               <label>Gender (Optional)</label>
               <select id="custGender">
-                <option value="">-- Select Optional --</option>
+                <option value="">-- Select Gender --</option>
                 <option value="Female">Female</option>
                 <option value="Male">Male</option>
                 <option value="Other">Other</option>
               </select>
             </div>
             <div>
-              <label>Child Info (Optional)</label>
-              <input type="text" id="custChild" placeholder="e.g. 1 Child (6m), 2 Children, No" />
+              <label>Child Information (Optional)</label>
+              <input type="text" id="custChild" placeholder="e.g., 1 Child (6m), 2 Children, None" />
             </div>
           </div>
 
@@ -272,71 +332,71 @@
             </div>
           </div>
 
-          <label>Note (Optional)</label>
-          <textarea id="leadNote" rows="2" placeholder="Size, quantity, price discussion, ba follow-up note..."></textarea>
+          <label>Conversation Note (Optional)</label>
+          <textarea id="leadNote" rows="3" placeholder="Add product inquiry, size/quantity preference, or follow-up context..."></textarea>
           <div class="chips">
-            <span class="chip" onclick="addQuickNote('Price & package shared')">+ Price shared</span>
-            <span class="chip" onclick="addQuickNote('Size & weight asked')">+ Size asked</span>
-            <span class="chip" onclick="addQuickNote('Customer will confirm later')">+ Will confirm later</span>
-            <span class="chip" onclick="addQuickNote('Order confirmed COD')">+ Order confirmed</span>
+            <span class="chip" onclick="addQuickNote('Price & package details shared')">+ Price shared</span>
+            <span class="chip" onclick="addQuickNote('Size & weight guidance requested')">+ Size inquiry</span>
+            <span class="chip" onclick="addQuickNote('Customer requested time to confirm')">+ Will confirm later</span>
+            <span class="chip" onclick="addQuickNote('Order confirmed (COD)')">+ Order confirmed</span>
           </div>
 
-          <div id="historySection" class="hidden">
-            <label>Customer Interaction History</label>
-            <div id="historyBox" class="history-box"></div>
-          </div>
-
-          <button id="saveBtn" class="btn-full" onclick="saveLead()">Save & Update Customer</button>
+          <button id="saveBtn" class="btn-full" onclick="saveLead()">Save & Update Record</button>
           <div id="saveMsg" class="msg"></div>
         </div>
       </div>
+    </div>
 
-      <!-- VIEW 2: ALL LEADS DIRECTORY -->
-      <div id="viewAll" class="hidden">
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <h2 style="margin:0;">All WhatsApp Leads (Shared View)</h2>
-            <button type="button" class="btn-sec" style="padding:6px 12px; font-size:0.8rem;" onclick="loadAllLeads()">Refresh</button>
+    <!-- VIEW 2: FULL-PAGE LEADS DIRECTORY -->
+    <div id="viewAll" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0;">All WhatsApp Leads (Shared Team View)</h2>
+            <p class="sub" style="margin:4px 0 0;">Click any row to open the customer profile and log a follow-up update.</p>
           </div>
+          <button type="button" class="btn-sec" style="padding:8px 14px; font-size:0.84rem;" onclick="loadAllLeads()">Refresh List</button>
+        </div>
 
-          <div class="grid-3">
-            <input type="text" id="filterSearch" placeholder="Search number or name..." oninput="renderLeadsTable()" />
-            <select id="filterStatus" onchange="renderLeadsTable()">
-              <option value="">All Statuses</option>
-              <option value="New enroll">New enroll</option>
-              <option value="Customer wants time">Customer wants time</option>
-              <option value="Will be knocked soon">Will be knocked soon</option>
-              <option value="Not interested">Not interested</option>
-              <option value="Ordered">Ordered</option>
-            </select>
-            <select id="filterPage" onchange="renderLeadsTable()">
-              <option value="">All Pages</option>
-              <option value="Bismillah Page">Bismillah Page</option>
-              <option value="Meena Diaper Page">Meena Diaper Page</option>
-              <option value="Nagar Bazar Page">Nagar Bazar Page</option>
-            </select>
-          </div>
+        <div class="grid-3">
+          <input type="text" id="filterSearch" placeholder="Search by phone number (+91, 01...) or customer name..." oninput="renderLeadsTable()" />
+          <select id="filterStatus" onchange="renderLeadsTable()">
+            <option value="">All Lifespan Statuses</option>
+            <option value="New enroll">New enroll</option>
+            <option value="Customer wants time">Customer wants time</option>
+            <option value="Will be knocked soon">Will be knocked soon</option>
+            <option value="Not interested">Not interested</option>
+            <option value="Ordered">Ordered</option>
+          </select>
+          <select id="filterPage" onchange="renderLeadsTable()">
+            <option value="">All Pages</option>
+            <option value="Bismillah Page">Bismillah Page</option>
+            <option value="Meena Diaper Page">Meena Diaper Page</option>
+            <option value="Nagar Bazar Page">Nagar Bazar Page</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
 
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Phone & Name</th>
-                  <th>Page</th>
-                  <th>Status</th>
-                  <th>Follow-Up</th>
-                  <th>Last Update</th>
-                </tr>
-              </thead>
-              <tbody id="leadsTableBody">
-                <tr><td colspan="5" style="text-align:center; color:var(--muted);">Loading...</td></tr>
-              </tbody>
-            </table>
-          </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>WhatsApp Number & Name</th>
+                <th>Page Source</th>
+                <th>Current Status</th>
+                <th>Next Follow-Up</th>
+                <th>First Knock</th>
+                <th>Last Updated</th>
+              </tr>
+            </thead>
+            <tbody id="leadsTableBody">
+              <tr><td colspan="6" style="text-align:center; color:var(--muted); padding:24px;">Loading records...</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
-
     </div>
+
   </div>
 
   <script>
@@ -347,20 +407,51 @@
 
     if (currentAgent) initApp();
 
+    // Universal WhatsApp Phone Normalizer (Bangladesh + International Country Codes)
     function normalizePhoneClient(raw) {
       if (!raw) return "";
-      let digits = String(raw).replace(/[\u200B-\u200F\u202A-\u202E\u00A0]/g, "").replace(/\D/g, "");
-      if (digits.startsWith("008801") && digits.length === 15) digits = "0" + digits.slice(5);
-      else if (digits.startsWith("8801") && digits.length === 13) digits = "0" + digits.slice(3);
-      else if (digits.startsWith("1") && digits.length === 10) digits = "0" + digits;
-      return /^01[3-9]\d{8}$/.test(digits) ? digits : "";
+      let cleaned = String(raw).replace(/[\u200B-\u200F\u202A-\u202E\u00A0]/g, "").trim();
+      const hasIntlPrefix = cleaned.startsWith("+") || cleaned.startsWith("00");
+      let digits = cleaned.replace(/\D/g, "");
+
+      if (!digits) return "";
+
+      if (cleaned.startsWith("00")) {
+        digits = digits.slice(2);
+      }
+
+      // Bangladesh local 11-digit standard
+      if (/^8801[3-9]\d{8}$/.test(digits)) {
+        return "0" + digits.slice(3);
+      }
+      if (/^01[3-9]\d{8}$/.test(digits)) {
+        return digits;
+      }
+      if (!hasIntlPrefix && /^1[3-9]\d{8}$/.test(digits)) {
+        return "0" + digits;
+      }
+
+      // Any International E.164 WhatsApp number (8 to 15 digits with country code)
+      if (/^[1-9]\d{7,14}$/.test(digits)) {
+        return "+" + digits;
+      }
+
+      return "";
+    }
+
+    function getWaMeDigits(normalizedPhone) {
+      if (!normalizedPhone) return "";
+      if (/^01[3-9]\d{8}$/.test(normalizedPhone)) {
+        return "88" + normalizedPhone;
+      }
+      return normalizedPhone.replace(/\D/g, "");
     }
 
     function previewNormalized() {
       const val = document.getElementById("phoneInput").value;
       const norm = normalizePhoneClient(val);
       const el = document.getElementById("normPreview");
-      el.textContent = norm ? `Detected Number: ${norm}` : "";
+      el.textContent = norm ? `Formatted WhatsApp Number: ${norm}` : "";
     }
 
     async function pasteAndSearch() {
@@ -372,7 +463,7 @@
           lookupPhone();
         }
       } catch (e) {
-        showMsg("lookupMsg", "Clipboard permission blocked — box-e Ctrl+V diye paste koro.", false);
+        showMsg("lookupMsg", "Clipboard access was blocked by the browser. Please paste using Ctrl+V.", false);
       }
     }
 
@@ -401,10 +492,10 @@
       clearMsg("loginMsg");
       const email = document.getElementById("loginEmail").value.trim();
       const password = document.getElementById("loginPass").value.trim();
-      if (!email || !password) return showMsg("loginMsg", "Email ar Password duitai dao.", false);
+      if (!email || !password) return showMsg("loginMsg", "Please enter both your email address and password.", false);
 
       const btn = document.getElementById("loginBtn");
-      btn.disabled = true; btn.textContent = "Verifying...";
+      btn.disabled = true; btn.textContent = "Authenticating...";
 
       try {
         const data = await callApi({ action: "login", email, password });
@@ -416,9 +507,9 @@
           showMsg("loginMsg", data.message, false);
         }
       } catch (e) {
-        showMsg("loginMsg", "Server connection failed. Web App deployment check koro.", false);
+        showMsg("loginMsg", "Unable to reach the server. Please verify your network or Web App deployment.", false);
       } finally {
-        btn.disabled = false; btn.textContent = "Login";
+        btn.disabled = false; btn.textContent = "Sign In";
       }
     }
 
@@ -453,6 +544,8 @@
       document.getElementById("phoneInput").value = "";
       document.getElementById("normPreview").textContent = "";
       document.getElementById("formCard").classList.add("hidden");
+      document.getElementById("timelineCard").classList.add("hidden");
+      document.getElementById("formPlaceholder").classList.remove("hidden");
       clearMsg("lookupMsg");
       clearMsg("saveMsg");
       document.getElementById("phoneInput").focus();
@@ -462,12 +555,14 @@
       clearMsg("lookupMsg");
       clearMsg("saveMsg");
       document.getElementById("formCard").classList.add("hidden");
+      document.getElementById("timelineCard").classList.add("hidden");
+      document.getElementById("formPlaceholder").classList.remove("hidden");
 
       const rawPhone = directPhone || document.getElementById("phoneInput").value.trim();
-      if (!rawPhone) return showMsg("lookupMsg", "Age customer-er WhatsApp number likho.", false);
+      if (!rawPhone) return showMsg("lookupMsg", "Please enter a WhatsApp phone number to search.", false);
 
       const btn = document.getElementById("checkBtn");
-      btn.disabled = true; btn.textContent = "Checking...";
+      btn.disabled = true; btn.textContent = "Searching...";
 
       try {
         const data = await callApi({ action: "lookup", phone: rawPhone });
@@ -476,9 +571,22 @@
           return;
         }
 
+        const resolvedPhone =
+          normalizePhoneClient(data.phone) ||
+          normalizePhoneClient(data.lead && data.lead.phone) ||
+          normalizePhoneClient(rawPhone);
+
+        if (!resolvedPhone) {
+          showMsg("lookupMsg", "Invalid phone number. Include the country code for international numbers (e.g., +91...).", false);
+          return;
+        }
+
+        document.getElementById("formPlaceholder").classList.add("hidden");
         document.getElementById("formCard").classList.remove("hidden");
-        document.getElementById("verifiedPhone").value = data.phone;
-        document.getElementById("waDirectLink").href = `https://wa.me/88${data.phone}`;
+        document.getElementById("timelineCard").classList.remove("hidden");
+
+        document.getElementById("verifiedPhone").value = resolvedPhone;
+        document.getElementById("waDirectLink").href = `https://wa.me/${getWaMeDigits(resolvedPhone)}`;
         document.getElementById("leadNote").value = "";
         document.getElementById("nextFollowup").value = "";
 
@@ -488,9 +596,9 @@
         const saveBtn = document.getElementById("saveBtn");
 
         if (!data.found) {
-          badge.textContent = "NEW KNOCK (First Entry)";
+          badge.textContent = "NEW PROSPECT • FIRST ENTRY";
           badge.className = "pill pill-new";
-          meta.textContent = "Notun customer — save korlei automatic BD date & time record hobe.";
+          meta.innerHTML = "This number is not in the database yet. Saving this form will automatically log the initial acquisition date, time, and agent.";
 
           document.getElementById("custName").value = "";
           document.getElementById("custAge").value = "";
@@ -503,13 +611,13 @@
         } else {
           const L = data.lead;
           const isOrdered = L.currentStatus === "Ordered";
-          badge.textContent = isOrdered ? "ORDERED (Final State)" : `EXISTING — ${L.currentStatus}`;
+          badge.textContent = isOrdered ? "ORDERED • FINAL STATE" : `EXISTING PROSPECT • ${L.currentStatus.toUpperCase()}`;
           badge.className = "pill " + (isOrdered ? "pill-ordered" : (L.currentStatus === "Not interested" ? "pill-no" : "pill-exist"));
 
           meta.innerHTML =
             `<strong>First Knock:</strong> ${L.firstKnockDateTime} (${L.firstAgentId} - ${L.firstAgentName})<br>` +
-            `<strong>Last Update:</strong> ${L.lastUpdatedDateTime} (${L.lastAgentId} - ${L.lastAgentName})` +
-            (L.convertedDate ? `<br><strong style="color:var(--primary)">Ordered On:</strong> ${L.convertedDate} by ${L.convertedById} - ${L.convertedByName}` : "");
+            `<strong>Last Updated:</strong> ${L.lastUpdatedDateTime} (${L.lastAgentId} - ${L.lastAgentName})` +
+            (L.convertedDate ? `<br><strong style="color:var(--primary)">Converted On:</strong> ${L.convertedDate} by ${L.convertedById} - ${L.convertedByName}` : "");
 
           document.getElementById("custName").value = L.customerName;
           document.getElementById("custAge").value = L.age;
@@ -523,13 +631,13 @@
 
           if (isOrdered && currentAgent.role !== "Admin") {
             saveBtn.disabled = true;
-            showMsg("saveMsg", "Ei customer already Ordered. Sudhu Admin edit korte parbe.", false);
+            showMsg("saveMsg", "This customer has already placed an order. Only an Admin can edit locked orders.", false);
           } else {
             saveBtn.disabled = false;
           }
         }
       } catch (e) {
-        showMsg("lookupMsg", "Lookup failed. Web App deploy check koro.", false);
+        showMsg("lookupMsg", "Lookup failed. Please check your internet connection or Web App deployment.", false);
       } finally {
         btn.disabled = false; btn.textContent = "Search";
       }
@@ -568,7 +676,7 @@
       }
 
       const btn = document.getElementById("saveBtn");
-      btn.disabled = true; btn.textContent = "Saving...";
+      btn.disabled = true; btn.textContent = "Saving Record...";
 
       try {
         const data = await callApi({
@@ -604,10 +712,10 @@
           btn.disabled = false;
         }
       } catch (e) {
-        showMsg("saveMsg", "Save hoyni! Internet ba Web App URL check koro.", false);
+        showMsg("saveMsg", "Failed to save record. Please check your connection and try again.", false);
         btn.disabled = false;
       } finally {
-        btn.textContent = "Save & Update Customer";
+        btn.textContent = "Save & Update Record";
       }
     }
 
@@ -637,7 +745,8 @@
         if (st && L.currentStatus !== st) return false;
         if (pg && L.pageSource !== pg) return false;
         if (q) {
-          const matchPhone = L.phone.includes(qNorm || q);
+          const cleanLPhone = normalizePhoneClient(L.phone) || L.phone;
+          const matchPhone = cleanLPhone.toLowerCase().includes((qNorm || q).toLowerCase());
           const matchName = L.customerName.toLowerCase().includes(q);
           if (!matchPhone && !matchName) return false;
         }
@@ -646,30 +755,33 @@
 
       const tbody = document.getElementById("leadsTableBody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Kono lead paoa jayni.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:24px;">No matching leads found.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = filtered.slice(0, 100).map(L => {
+      tbody.innerHTML = filtered.slice(0, 150).map(L => {
+        const cleanPhone = normalizePhoneClient(L.phone) || L.phone;
         const pillCls = L.currentStatus === "Ordered" ? "pill-ordered" :
           (L.currentStatus === "Not interested" ? "pill-no" :
           (L.currentStatus === "New enroll" ? "pill-new" : "pill-exist"));
 
-        return `<tr class="lead-row" onclick="openLeadFromList('${L.phone}')">
-          <td><strong>${L.phone}</strong><br><span style="color:var(--muted); font-size:0.78rem;">${L.customerName || "No Name"}</span></td>
+        return `<tr class="lead-row" onclick="openLeadFromList('${cleanPhone}')">
+          <td><strong>${cleanPhone}</strong><br><span style="color:var(--muted); font-size:0.8rem;">${L.customerName || "Unnamed Prospect"}</span></td>
           <td>${L.pageSource || "-"}</td>
           <td><span class="pill ${pillCls}">${L.currentStatus}</span></td>
           <td>${L.nextFollowupDate || "-"}</td>
-          <td style="font-size:0.78rem; color:var(--muted);">${L.lastUpdatedDateTime}<br>${L.lastAgentId} - ${L.lastAgentName}</td>
+          <td style="font-size:0.8rem; color:var(--muted);">${L.firstKnockDateTime}<br>${L.firstAgentId} - ${L.firstAgentName}</td>
+          <td style="font-size:0.8rem; color:var(--muted);">${L.lastUpdatedDateTime}<br>${L.lastAgentId} - ${L.lastAgentName}</td>
         </tr>`;
       }).join("");
     }
 
     function openLeadFromList(phone) {
+      const clean = normalizePhoneClient(phone) || phone;
       switchTab("update");
-      document.getElementById("phoneInput").value = phone;
+      document.getElementById("phoneInput").value = clean;
       previewNormalized();
-      lookupPhone(phone);
+      lookupPhone(clean);
     }
   </script>
 </body>
