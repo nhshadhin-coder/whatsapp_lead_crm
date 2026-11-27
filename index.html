@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp Acquisition & Conversion Panel</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; padding: 16px; background: var(--bg); color: var(--text);
+      display: flex; justify-content: center; min-height: 100vh;
+    }
+    .container { width: 100%; max-width: 820px; }
+    .login-wrap { max-width: 430px; margin: 40px auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 22px; margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    p.sub { margin: 0 0 16px; color: var(--muted); font-size: 0.86rem; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
+    label span.req { color: var(--danger); }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: #0f172a; color: var(--text);
+      font-size: 0.93rem; margin-bottom: 13px; outline: none; transition: 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    input[readonly] { background: #090d16; color: #38bdf8; font-weight: 700; cursor: not-allowed; }
+    button {
+      padding: 11px 16px; border: none; border-radius: 8px;
+      background: var(--primary); color: #fff; font-weight: 600;
+      font-size: 0.92rem; cursor: pointer; transition: 0.15s;
+    }
+    button:hover { background: var(--primary-hover); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-full { width: 100%; }
+    .btn-sec { background: #334155; }
+    .btn-sec:hover { background: #475569; }
+    .btn-wa { background: #16a34a; font-size: 0.82rem; padding: 7px 12px; text-decoration: none; color: #fff; border-radius: 7px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+    .btn-wa:hover { background: #15803d; }
+
+    /* Top Bar */
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 12px 16px; border-radius: 12px; margin-bottom: 14px;
+    }
+    .agent-info { font-size: 0.88rem; }
+    .agent-info strong { color: var(--primary); font-size: 0.95rem; }
+    .tag-page {
+      display: inline-block; background: rgba(56,189,248,0.15); color: var(--accent);
+      padding: 2px 8px; border-radius: 6px; font-size: 0.76rem; font-weight: 600; margin-left: 6px;
+    }
+    .kpi-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;
+    }
+    .kpi-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; text-align: center;
+    }
+    .kpi-box .num { font-size: 1.25rem; font-weight: 700; color: var(--text); }
+    .kpi-box .lbl { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+
+    /* Nav Tabs */
+    .nav-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .nav-tab {
+      flex: 1; background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 10px; border-radius: 10px; font-weight: 600; text-align: center;
+    }
+    .nav-tab.active { background: #0f172a; border-color: var(--primary); color: var(--primary); }
+
+    /* Grid & Search */
+    .search-row { display: flex; gap: 8px; }
+    .search-row input { margin-bottom: 0; font-size: 1rem; letter-spacing: 0.3px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 620px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .search-row { flex-direction: column; }
+    }
+
+    .pill {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 600;
+    }
+    .pill-new { background: rgba(56,189,248,0.16); color: var(--accent); }
+    .pill-exist { background: rgba(245,158,11,0.16); color: var(--warn); }
+    .pill-ordered { background: rgba(16,185,129,0.2); color: var(--primary); }
+    .pill-no { background: rgba(239,68,68,0.16); color: #f87171; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -6px 0 13px; }
+    .chip {
+      background: #0f172a; border: 1px solid var(--border); color: var(--muted);
+      padding: 4px 9px; border-radius: 6px; font-size: 0.75rem; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--text); }
+
+    .history-box {
+      background: #090d16; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; font-size: 0.82rem; color: #cbd5e1; line-height: 1.5;
+      white-space: pre-line; max-height: 185px; overflow-y: auto; margin-bottom: 14px;
+    }
+    .msg {
+      padding: 10px 12px; border-radius: 8px; font-size: 0.86rem; margin-top: 12px; display: none;
+    }
+    .msg.ok { display: block; background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid #059669; }
+    .msg.err { display: block; background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid #dc2626; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; background: #0f172a; }
+    tr.lead-row { cursor: pointer; transition: 0.12s; }
+    tr.lead-row:hover { background: rgba(56,189,248,0.08); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- LOGIN VIEW -->
+    <div id="loginView" class="card login-wrap">
+      <h2>WhatsApp Acquisition Panel</h2>
+      <p class="sub">Tomar Official Email ebong Password diye login koro.</p>
+
+      <label>Email Address <span class="req">*</span></label>
+      <input type="email" id="loginEmail" placeholder="example@gmail.com" autocomplete="email" />
+
+      <label>Password <span class="req">*</span></label>
+      <input type="password" id="loginPass" placeholder="Password" onkeydown="if(event.key==='Enter') doLogin()" />
+
+      <button id="loginBtn" class="btn-full" onclick="doLogin()">Login</button>
+      <div id="loginMsg" class="msg"></div>
+    </div>
+
+    <!-- MAIN APP VIEW -->
+    <div id="appView" class="hidden">
+
+      <!-- TOP BAR -->
+      <div class="topbar">
+        <div class="agent-info">
+          <strong id="agentDisplay"></strong>
+          <span id="pageBadge" class="tag-page hidden"></span>
+        </div>
+        <button class="btn-sec" style="padding:6px 12px; font-size:0.8rem;" onclick="doLogout()">Logout</button>
+      </div>
+
+      <!-- LIVE COUNTERS -->
+      <div class="kpi-strip">
+        <div class="kpi-box"><div class="num" id="statTodayKnocks">-</div><div class="lbl">Today Knocks</div></div>
+        <div class="kpi-box"><div class="num" id="statTodayOrders" style="color:var(--primary)">-</div><div class="lbl">Today Ordered</div></div>
+        <div class="kpi-box"><div class="num" id="statPending" style="color:var(--warn)">-</div><div class="lbl">Pending Follow-up</div></div>
+        <div class="kpi-box"><div class="num" id="statTotal">-</div><div class="lbl">Total Leads</div></div>
+      </div>
+
+      <!-- NAVIGATION TABS -->
+      <div class="nav-tabs">
+        <button id="tabUpdate" class="nav-tab active" onclick="switchTab('update')">Check & Update Lead</button>
+        <button id="tabAll" class="nav-tab" onclick="switchTab('all')">All Leads & Follow-Ups</button>
+      </div>
+
+      <!-- VIEW 1: CHECK & UPDATE -->
+      <div id="viewUpdate">
+        <div class="card">
+          <h2>1. WhatsApp Number Search</h2>
+          <p class="sub">WhatsApp theke number copy kore paste koro (e.g. <code>+880 1310-631866</code> ba <code>01310631866</code>).</p>
+
+          <div class="search-row">
+            <input type="text" id="phoneInput" placeholder="+880 1310-631866 or 01XXXXXXXXX"
+              oninput="previewNormalized()" onkeydown="if(event.key==='Enter') lookupPhone()" />
+            <button type="button" class="btn-sec" onclick="pasteAndSearch()">Paste & Check</button>
+            <button type="button" id="checkBtn" onclick="lookupPhone()">Search</button>
+          </div>
+          <div id="normPreview" style="font-size:0.78rem; color:var(--accent); margin-top:6px;"></div>
+          <div id="lookupMsg" class="msg"></div>
+        </div>
+
+        <!-- CUSTOMER UPDATE FORM -->
+        <div id="formCard" class="card hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <span id="leadBadge" class="pill"></span>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <a id="waDirectLink" href="#" target="_blank" class="btn-wa">Open WhatsApp</a>
+              <button type="button" class="btn-sec" style="padding:6px 10px; font-size:0.78rem;" onclick="resetSearch()">New Number</button>
+            </div>
+          </div>
+
+          <div id="metaInfo" style="font-size:0.8rem; color:var(--muted); margin-bottom:14px; line-height:1.45;"></div>
+
+          <div class="grid-2">
+            <div>
+              <label>Customer Number (Locked — Non-Editable)</label>
+              <input type="text" id="verifiedPhone" readonly />
+            </div>
+            <div>
+              <label>Page Source</label>
+              <select id="pageSource">
+                <option value="">-- Select Page --</option>
+                <option value="Bismillah Page">Bismillah Page</option>
+                <option value="Meena Diaper Page">Meena Diaper Page</option>
+                <option value="Nagar Bazar Page">Nagar Bazar Page</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label>Customer Name (Optional)</label>
+              <input type="text" id="custName" placeholder="Customer-er nam" />
+            </div>
+            <div>
+              <label>Age (Optional)</label>
+              <input type="text" id="custAge" placeholder="e.g. 28 yrs / Baby 8m" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label>Gender (Optional)</label>
+              <select id="custGender">
+                <option value="">-- Select Optional --</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label>Child Info (Optional)</label>
+              <input type="text" id="custChild" placeholder="e.g. 1 Child (6m), 2 Children, No" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label>Customer Lifespan Status <span class="req">*</span></label>
+              <select id="leadStatus">
+                <option value="New enroll">New enroll</option>
+                <option value="Customer wants time">Customer wants time</option>
+                <option value="Will be knocked soon">Will be knocked soon</option>
+                <option value="Not interested">Not interested</option>
+                <option value="Ordered">Ordered</option>
+              </select>
+            </div>
+            <div>
+              <label>Next Follow-Up Date (Optional)</label>
+              <input type="date" id="nextFollowup" />
+              <div class="chips">
+                <span class="chip" onclick="setFollowupDays(1)">Tomorrow</span>
+                <span class="chip" onclick="setFollowupDays(2)">+2 Days</span>
+                <span class="chip" onclick="setFollowupDays(3)">+3 Days</span>
+              </div>
+            </div>
+          </div>
+
+          <label>Note (Optional)</label>
+          <textarea id="leadNote" rows="2" placeholder="Size, quantity, price discussion, ba follow-up note..."></textarea>
+          <div class="chips">
+            <span class="chip" onclick="addQuickNote('Price & package shared')">+ Price shared</span>
+            <span class="chip" onclick="addQuickNote('Size & weight asked')">+ Size asked</span>
+            <span class="chip" onclick="addQuickNote('Customer will confirm later')">+ Will confirm later</span>
+            <span class="chip" onclick="addQuickNote('Order confirmed COD')">+ Order confirmed</span>
+          </div>
+
+          <div id="historySection" class="hidden">
+            <label>Customer Interaction History</label>
+            <div id="historyBox" class="history-box"></div>
+          </div>
+
+          <button id="saveBtn" class="btn-full" onclick="saveLead()">Save & Update Customer</button>
+          <div id="saveMsg" class="msg"></div>
+        </div>
+      </div>
+
+      <!-- VIEW 2: ALL LEADS DIRECTORY -->
+      <div id="viewAll" class="hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h2 style="margin:0;">All WhatsApp Leads (Shared View)</h2>
+            <button type="button" class="btn-sec" style="padding:6px 12px; font-size:0.8rem;" onclick="loadAllLeads()">Refresh</button>
+          </div>
+
+          <div class="grid-3">
+            <input type="text" id="filterSearch" placeholder="Search number or name..." oninput="renderLeadsTable()" />
+            <select id="filterStatus" onchange="renderLeadsTable()">
+              <option value="">All Statuses</option>
+              <option value="New enroll">New enroll</option>
+              <option value="Customer wants time">Customer wants time</option>
+              <option value="Will be knocked soon">Will be knocked soon</option>
+              <option value="Not interested">Not interested</option>
+              <option value="Ordered">Ordered</option>
+            </select>
+            <select id="filterPage" onchange="renderLeadsTable()">
+              <option value="">All Pages</option>
+              <option value="Bismillah Page">Bismillah Page</option>
+              <option value="Meena Diaper Page">Meena Diaper Page</option>
+              <option value="Nagar Bazar Page">Nagar Bazar Page</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Phone & Name</th>
+                  <th>Page</th>
+                  <th>Status</th>
+                  <th>Follow-Up</th>
+                  <th>Last Update</th>
+                </tr>
+              </thead>
+              <tbody id="leadsTableBody">
+                <tr><td colspan="5" style="text-align:center; color:var(--muted);">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyNqLPe-xwyWaXwmE8t1QNMi0Xtw55b3rjIl8c440M7kfkLPvhHnClrxxxubcVlHoMS/exec";
+
+    let currentAgent = JSON.parse(sessionStorage.getItem("wa_acq_agent") || "null");
+    let cachedLeads = [];
+
+    if (currentAgent) initApp();
+
+    function normalizePhoneClient(raw) {
+      if (!raw) return "";
+      let digits = String(raw).replace(/[\u200B-\u200F\u202A-\u202E\u00A0]/g, "").replace(/\D/g, "");
+      if (digits.startsWith("008801") && digits.length === 15) digits = "0" + digits.slice(5);
+      else if (digits.startsWith("8801") && digits.length === 13) digits = "0" + digits.slice(3);
+      else if (digits.startsWith("1") && digits.length === 10) digits = "0" + digits;
+      return /^01[3-9]\d{8}$/.test(digits) ? digits : "";
+    }
+
+    function previewNormalized() {
+      const val = document.getElementById("phoneInput").value;
+      const norm = normalizePhoneClient(val);
+      const el = document.getElementById("normPreview");
+      el.textContent = norm ? `Detected Number: ${norm}` : "";
+    }
+
+    async function pasteAndSearch() {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          document.getElementById("phoneInput").value = text.trim();
+          previewNormalized();
+          lookupPhone();
+        }
+      } catch (e) {
+        showMsg("lookupMsg", "Clipboard permission blocked — box-e Ctrl+V diye paste koro.", false);
+      }
+    }
+
+    function showMsg(elId, text, isOk) {
+      const el = document.getElementById(elId);
+      el.textContent = text;
+      el.className = "msg " + (isOk ? "ok" : "err");
+    }
+
+    function clearMsg(elId) {
+      const el = document.getElementById(elId);
+      el.className = "msg";
+      el.textContent = "";
+    }
+
+    async function callApi(payload) {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    async function doLogin() {
+      clearMsg("loginMsg");
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPass").value.trim();
+      if (!email || !password) return showMsg("loginMsg", "Email ar Password duitai dao.", false);
+
+      const btn = document.getElementById("loginBtn");
+      btn.disabled = true; btn.textContent = "Verifying...";
+
+      try {
+        const data = await callApi({ action: "login", email, password });
+        if (data.success) {
+          currentAgent = data.agent;
+          sessionStorage.setItem("wa_acq_agent", JSON.stringify(currentAgent));
+          initApp();
+        } else {
+          showMsg("loginMsg", data.message, false);
+        }
+      } catch (e) {
+        showMsg("loginMsg", "Server connection failed. Web App deployment check koro.", false);
+      } finally {
+        btn.disabled = false; btn.textContent = "Login";
+      }
+    }
+
+    function initApp() {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("agentDisplay").textContent = `${currentAgent.id} • ${currentAgent.name} (${currentAgent.shift})`;
+
+      const badge = document.getElementById("pageBadge");
+      if (currentAgent.workedOn) {
+        badge.textContent = currentAgent.workedOn;
+        badge.classList.remove("hidden");
+      }
+      loadAllLeads();
+    }
+
+    function doLogout() {
+      sessionStorage.removeItem("wa_acq_agent");
+      currentAgent = null;
+      location.reload();
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tabUpdate").classList.toggle("active", tab === "update");
+      document.getElementById("tabAll").classList.toggle("active", tab === "all");
+      document.getElementById("viewUpdate").classList.toggle("hidden", tab !== "update");
+      document.getElementById("viewAll").classList.toggle("hidden", tab !== "all");
+      if (tab === "all") loadAllLeads();
+    }
+
+    function resetSearch() {
+      document.getElementById("phoneInput").value = "";
+      document.getElementById("normPreview").textContent = "";
+      document.getElementById("formCard").classList.add("hidden");
+      clearMsg("lookupMsg");
+      clearMsg("saveMsg");
+      document.getElementById("phoneInput").focus();
+    }
+
+    async function lookupPhone(directPhone) {
+      clearMsg("lookupMsg");
+      clearMsg("saveMsg");
+      document.getElementById("formCard").classList.add("hidden");
+
+      const rawPhone = directPhone || document.getElementById("phoneInput").value.trim();
+      if (!rawPhone) return showMsg("lookupMsg", "Age customer-er WhatsApp number likho.", false);
+
+      const btn = document.getElementById("checkBtn");
+      btn.disabled = true; btn.textContent = "Checking...";
+
+      try {
+        const data = await callApi({ action: "lookup", phone: rawPhone });
+        if (!data.success) {
+          showMsg("lookupMsg", data.message, false);
+          return;
+        }
+
+        document.getElementById("formCard").classList.remove("hidden");
+        document.getElementById("verifiedPhone").value = data.phone;
+        document.getElementById("waDirectLink").href = `https://wa.me/88${data.phone}`;
+        document.getElementById("leadNote").value = "";
+        document.getElementById("nextFollowup").value = "";
+
+        const badge = document.getElementById("leadBadge");
+        const meta = document.getElementById("metaInfo");
+        const histSec = document.getElementById("historySection");
+        const saveBtn = document.getElementById("saveBtn");
+
+        if (!data.found) {
+          badge.textContent = "NEW KNOCK (First Entry)";
+          badge.className = "pill pill-new";
+          meta.textContent = "Notun customer — save korlei automatic BD date & time record hobe.";
+
+          document.getElementById("custName").value = "";
+          document.getElementById("custAge").value = "";
+          document.getElementById("custGender").value = "";
+          document.getElementById("custChild").value = "";
+          document.getElementById("pageSource").value = currentAgent.workedOn || "";
+          document.getElementById("leadStatus").value = "New enroll";
+          histSec.classList.add("hidden");
+          saveBtn.disabled = false;
+        } else {
+          const L = data.lead;
+          const isOrdered = L.currentStatus === "Ordered";
+          badge.textContent = isOrdered ? "ORDERED (Final State)" : `EXISTING — ${L.currentStatus}`;
+          badge.className = "pill " + (isOrdered ? "pill-ordered" : (L.currentStatus === "Not interested" ? "pill-no" : "pill-exist"));
+
+          meta.innerHTML =
+            `<strong>First Knock:</strong> ${L.firstKnockDateTime} (${L.firstAgentId} - ${L.firstAgentName})<br>` +
+            `<strong>Last Update:</strong> ${L.lastUpdatedDateTime} (${L.lastAgentId} - ${L.lastAgentName})` +
+            (L.convertedDate ? `<br><strong style="color:var(--primary)">Ordered On:</strong> ${L.convertedDate} by ${L.convertedById} - ${L.convertedByName}` : "");
+
+          document.getElementById("custName").value = L.customerName;
+          document.getElementById("custAge").value = L.age;
+          document.getElementById("custGender").value = L.gender;
+          document.getElementById("custChild").value = L.child;
+          document.getElementById("pageSource").value = L.pageSource || currentAgent.workedOn || "";
+          document.getElementById("leadStatus").value = L.currentStatus;
+
+          document.getElementById("historyBox").textContent = L.historyLog;
+          histSec.classList.remove("hidden");
+
+          if (isOrdered && currentAgent.role !== "Admin") {
+            saveBtn.disabled = true;
+            showMsg("saveMsg", "Ei customer already Ordered. Sudhu Admin edit korte parbe.", false);
+          } else {
+            saveBtn.disabled = false;
+          }
+        }
+      } catch (e) {
+        showMsg("lookupMsg", "Lookup failed. Web App deploy check koro.", false);
+      } finally {
+        btn.disabled = false; btn.textContent = "Search";
+      }
+    }
+
+    function setFollowupDays(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      document.getElementById("nextFollowup").value = `${yyyy}-${mm}-${dd}`;
+    }
+
+    function addQuickNote(text) {
+      const box = document.getElementById("leadNote");
+      box.value = box.value ? `${box.value}, ${text}` : text;
+    }
+
+    async function saveLead() {
+      clearMsg("saveMsg");
+      const phone = document.getElementById("verifiedPhone").value;
+      const customerName = document.getElementById("custName").value.trim();
+      const age = document.getElementById("custAge").value.trim();
+      const gender = document.getElementById("custGender").value;
+      const child = document.getElementById("custChild").value.trim();
+      const pageSource = document.getElementById("pageSource").value;
+      const status = document.getElementById("leadStatus").value;
+      const note = document.getElementById("leadNote").value.trim();
+
+      const rawDate = document.getElementById("nextFollowup").value;
+      let nextFollowupDate = "";
+      if (rawDate) {
+        const parts = rawDate.split("-");
+        nextFollowupDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+
+      const btn = document.getElementById("saveBtn");
+      btn.disabled = true; btn.textContent = "Saving...";
+
+      try {
+        const data = await callApi({
+          action: "saveLead",
+          phone,
+          customerName,
+          age,
+          gender,
+          child,
+          pageSource,
+          status,
+          nextFollowupDate,
+          note,
+          agentId: currentAgent.id,
+          agentName: currentAgent.name,
+          agentRole: currentAgent.role
+        });
+
+        if (data.success) {
+          showMsg("saveMsg", data.message, true);
+          document.getElementById("historyBox").textContent = data.historyLog;
+          document.getElementById("historySection").classList.remove("hidden");
+          document.getElementById("leadNote").value = "";
+          loadAllLeads();
+
+          if (status === "Ordered" && currentAgent.role !== "Admin") {
+            btn.disabled = true;
+          } else {
+            btn.disabled = false;
+          }
+        } else {
+          showMsg("saveMsg", data.message, false);
+          btn.disabled = false;
+        }
+      } catch (e) {
+        showMsg("saveMsg", "Save hoyni! Internet ba Web App URL check koro.", false);
+        btn.disabled = false;
+      } finally {
+        btn.textContent = "Save & Update Customer";
+      }
+    }
+
+    async function loadAllLeads() {
+      try {
+        const data = await callApi({ action: "getLeads" });
+        if (data.success) {
+          cachedLeads = data.leads || [];
+          document.getElementById("statTodayKnocks").textContent = data.stats.todayKnocks;
+          document.getElementById("statTodayOrders").textContent = data.stats.todayOrders;
+          document.getElementById("statPending").textContent = data.stats.pendingFollowups;
+          document.getElementById("statTotal").textContent = data.stats.totalLeads;
+          renderLeadsTable();
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function renderLeadsTable() {
+      const q = document.getElementById("filterSearch").value.trim().toLowerCase();
+      const qNorm = normalizePhoneClient(q);
+      const st = document.getElementById("filterStatus").value;
+      const pg = document.getElementById("filterPage").value;
+
+      const filtered = cachedLeads.filter(L => {
+        if (st && L.currentStatus !== st) return false;
+        if (pg && L.pageSource !== pg) return false;
+        if (q) {
+          const matchPhone = L.phone.includes(qNorm || q);
+          const matchName = L.customerName.toLowerCase().includes(q);
+          if (!matchPhone && !matchName) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById("leadsTableBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Kono lead paoa jayni.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.slice(0, 100).map(L => {
+        const pillCls = L.currentStatus === "Ordered" ? "pill-ordered" :
+          (L.currentStatus === "Not interested" ? "pill-no" :
+          (L.currentStatus === "New enroll" ? "pill-new" : "pill-exist"));
+
+        return `<tr class="lead-row" onclick="openLeadFromList('${L.phone}')">
+          <td><strong>${L.phone}</strong><br><span style="color:var(--muted); font-size:0.78rem;">${L.customerName || "No Name"}</span></td>
+          <td>${L.pageSource || "-"}</td>
+          <td><span class="pill ${pillCls}">${L.currentStatus}</span></td>
+          <td>${L.nextFollowupDate || "-"}</td>
+          <td style="font-size:0.78rem; color:var(--muted);">${L.lastUpdatedDateTime}<br>${L.lastAgentId} - ${L.lastAgentName}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function openLeadFromList(phone) {
+      switchTab("update");
+      document.getElementById("phoneInput").value = phone;
+      previewNormalized();
+      lookupPhone(phone);
+    }
+  </script>
+</body>
+</html>
